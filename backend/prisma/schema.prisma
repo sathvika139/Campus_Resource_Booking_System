@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  FACULTY
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  password     String
+  role         Role      @default(STUDENT)
+
+  bookings     Booking[]
+  decisions    Decision[]
+
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Resource {
+  id              Int       @id @default(autoincrement())
+  name            String
+  description     String?
+  location        String
+  capacity        Int
+
+  bookings        Booking[]
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Booking {
+  id                Int             @id @default(autoincrement())
+
+  userId            Int
+  resourceId        Int
+
+  startTime         DateTime
+  endTime           DateTime
+
+  status            BookingStatus   @default(PENDING)
+
+  priorityScore     Float?
+
+  explanation       String?
+
+  user              User            @relation(fields: [userId], references: [id])
+  resource          Resource        @relation(fields: [resourceId], references: [id])
+
+  decisions         Decision[]
+
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+model Policy {
+  id              Int       @id @default(autoincrement())
+
+  name            String
+  key             String    @unique
+  value           String
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Decision {
+  id              Int       @id @default(autoincrement())
+
+  bookingId       Int
+  userId          Int
+
+  message         String
+
+  booking         Booking   @relation(fields: [bookingId], references: [id])
+  user            User      @relation(fields: [userId], references: [id])
+
+  createdAt       DateTime  @default(now())
+}
